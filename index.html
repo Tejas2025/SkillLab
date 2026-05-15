@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Expense Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#111827;
+  --card2:#1e293b;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --green:#22c55e;
+  --red:#ef4444;
+  --blue:#3b82f6;
+  --purple:#8b5cf6;
+  --border:rgba(255,255,255,0.08);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  background:
+    radial-gradient(circle at top left,#1e293b 0%,transparent 30%),
+    radial-gradient(circle at bottom right,#312e81 0%,transparent 25%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:30px;
+}
+
+.dashboard{
+  max-width:1400px;
+  margin:auto;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:30px;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.logo{
+  font-size:32px;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+
+.logo span{
+  color:var(--blue);
+}
+
+.top-actions{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  border:none;
+  padding:12px 18px;
+  border-radius:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:white;
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);
+  opacity:.95;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:25px;
+}
+
+.card{
+  background:rgba(17,24,39,.75);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:var(--shadow);
+}
+
+.balance-card{
+  position:sticky;
+  top:20px;
+}
+
+.balance-title{
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.balance{
+  font-size:42px;
+  font-weight:800;
+  margin-bottom:25px;
+}
+
+.stats{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.stat{
+  background:rgba(255,255,255,.04);
+  border-radius:18px;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.stat h4{
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:6px;
+}
+
+.stat .value{
+  font-size:24px;
+  font-weight:700;
+}
+
+.green{
+  color:var(--green);
+}
+
+.red{
+  color:var(--red);
+}
+
+.main{
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+
+.form-card h2,
+.transactions-card h2{
+  margin-bottom:20px;
+  font-size:22px;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.input-group{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.input-group label{
+  color:var(--muted);
+  font-size:14px;
+}
+
+.input-group input,
+.input-group select{
+  background:#0f172a;
+  border:1px solid var(--border);
+  color:white;
+  padding:14px;
+  border-radius:14px;
+  outline:none;
+  transition:.3s;
+}
+
+.input-group input:focus,
+.input-group select:focus{
+  border-color:var(--blue);
+}
+
+.full{
+  grid-column:1/-1;
+}
+
+.submit-btn{
+  margin-top:20px;
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(135deg,var(--green),#16a34a);
+  color:white;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.submit-btn:hover{
+  transform:translateY(-2px);
+}
+
+.filters{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+
+.search{
+  flex:1;
+}
+
+.search input{
+  width:100%;
+  background:#0f172a;
+  border:1px solid var(--border);
+  color:white;
+  padding:14px;
+  border-radius:14px;
+  outline:none;
+}
+
+.transaction-list{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  max-height:550px;
+  overflow-y:auto;
+}
+
+.transaction{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:18px;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:.3s;
+}
+
+.transaction:hover{
+  transform:translateX(4px);
+  background:rgba(255,255,255,.06);
+}
+
+.left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.icon{
+  width:50px;
+  height:50px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:700;
+}
+
+.expense-icon{
+  background:rgba(239,68,68,.15);
+  color:var(--red);
+}
+
+.income-icon{
+  background:rgba(34,197,94,.15);
+  color:var(--green);
+}
+
+.transaction h3{
+  font-size:16px;
+  margin-bottom:4px;
+}
+
+.transaction p{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.amount{
+  font-size:18px;
+  font-weight:700;
+}
+
+.actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.delete-btn{
+  border:none;
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:rgba(239,68,68,.15);
+  color:var(--red);
+  cursor:pointer;
+  transition:.3s;
+}
+
+.delete-btn:hover{
+  background:var(--red);
+  color:white;
+}
+
+.empty{
+  text-align:center;
+  color:var(--muted);
+  padding:40px 0;
+}
+
+.badge{
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  margin-top:6px;
+  display:inline-block;
+}
+
+.badge.expense{
+  background:rgba(239,68,68,.12);
+  color:var(--red);
+}
+
+.badge.income{
+  background:rgba(34,197,94,.12);
+  color:var(--green);
+}
+
+@media(max-width:1000px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .balance-card{
+    position:relative;
+  }
+}
+
+@media(max-width:700px){
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .topbar{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .transaction{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:16px;
+  }
+
+  .actions{
+    width:100%;
+    justify-content:space-between;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <div class="topbar">
+    <div class="logo">Ledger<span>AI</span></div>
+
+    <div class="top-actions">
+      <button class="btn btn-primary" onclick="exportData()">
+        Export Complete Data
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- SIDEBAR -->
+    <div class="card balance-card">
+
+      <p class="balance-title">Total Balance</p>
+      <div class="balance" id="balance">₹0</div>
+
+      <div class="stats">
+
+        <div class="stat">
+          <div>
+            <h4>Total Income</h4>
+            <div class="value green" id="income">₹0</div>
+          </div>
+          <div>💰</div>
+        </div>
+
+        <div class="stat">
+          <div>
+            <h4>Total Expenses</h4>
+            <div class="value red" id="expense">₹0</div>
+          </div>
+          <div>💸</div>
+        </div>
+
+        <div class="stat">
+          <div>
+            <h4>Total Transactions</h4>
+            <div class="value" id="count">0</div>
+          </div>
+          <div>📊</div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- FORM -->
+      <div class="card form-card">
+
+        <h2>Add Transaction</h2>
+
+        <form id="expense-form">
+
+          <div class="form-grid">
+
+            <div class="input-group">
+              <label>Title</label>
+              <input type="text" id="title" placeholder="Netflix Subscription">
+            </div>
+
+            <div class="input-group">
+              <label>Amount</label>
+              <input type="number" id="amount" placeholder="2500">
+            </div>
+
+            <div class="input-group">
+              <label>Type</label>
+              <select id="type">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label>Category</label>
+              <select id="category">
+                <option>Food</option>
+                <option>Shopping</option>
+                <option>Travel</option>
+                <option>Entertainment</option>
+                <option>Salary</option>
+                <option>Freelance</option>
+                <option>Bills</option>
+                <option>Investment</option>
+              </select>
+            </div>
+
+            <div class="input-group full">
+              <label>Description</label>
+              <input type="text" id="description" placeholder="Optional note...">
+            </div>
+
+          </div>
+
+          <button class="submit-btn">
+            Add Transaction
+          </button>
+
+        </form>
+
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div class="card transactions-card">
+
+        <h2>Recent Transactions</h2>
+
+        <div class="filters">
+
+          <div class="search">
+            <input type="text" id="search" placeholder="Search transactions...">
+          </div>
+
+        </div>
+
+        <div class="transaction-list" id="transaction-list">
+
+          <div class="empty">
+            No transactions yet
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const form = document.getElementById("expense-form");
+const transactionList = document.getElementById("transaction-list");
+
+const balanceEl = document.getElementById("balance");
+const incomeEl = document.getElementById("income");
+const expenseEl = document.getElementById("expense");
+const countEl = document.getElementById("count");
+
+const searchInput = document.getElementById("search");
+
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+function saveToLocalStorage(){
+  localStorage.setItem(
+    "transactions",
+    JSON.stringify(transactions)
+  );
+}
+
+function currency(num){
+  return new Intl.NumberFormat("en-IN",{
+    style:"currency",
+    currency:"INR",
+    maximumFractionDigits:0
+  }).format(num);
+}
+
+function updateSummary(){
+
+  const income = transactions
+    .filter(t => t.type === "income")
+    .reduce((acc,t)=>acc+t.amount,0);
+
+  const expense = transactions
+    .filter(t => t.type === "expense")
+    .reduce((acc,t)=>acc+t.amount,0);
+
+  const balance = income - expense;
+
+  balanceEl.textContent = currency(balance);
+  incomeEl.textContent = currency(income);
+  expenseEl.textContent = currency(expense);
+
+  countEl.textContent = transactions.length;
+}
+
+function getIcon(category){
+
+  const icons = {
+    Food:"🍔",
+    Shopping:"🛒",
+    Travel:"✈️",
+    Entertainment:"🎬",
+    Salary:"💼",
+    Freelance:"🧑‍💻",
+    Bills:"📄",
+    Investment:"📈"
+  };
+
+  return icons[category] || "💳";
+}
+
+function renderTransactions(filter=""){
+
+  transactionList.innerHTML = "";
+
+  const filtered = transactions.filter(t =>
+    t.title.toLowerCase().includes(filter.toLowerCase()) ||
+    t.category.toLowerCase().includes(filter.toLowerCase())
+  );
+
+  if(filtered.length === 0){
+    transactionList.innerHTML = `
+      <div class="empty">
+        No matching transactions found
+      </div>
+    `;
+    return;
+  }
+
+  filtered.reverse().forEach(transaction => {
+
+    const div = document.createElement("div");
+
+    div.className = "transaction";
+
+    div.innerHTML = `
+      <div class="left">
+
+        <div class="icon ${transaction.type}-icon">
+          ${getIcon(transaction.category)}
+        </div>
+
+        <div>
+          <h3>${transaction.title}</h3>
+
+          <p>${transaction.description || "No description"}</p>
+
+          <span class="badge ${transaction.type}">
+            ${transaction.category}
+          </span>
+        </div>
+
+      </div>
+
+      <div class="actions">
+
+        <div class="amount"
+          style="color:${transaction.type==="income" ? "#22c55e":"#ef4444"}">
+
+          ${transaction.type==="income" ? "+" : "-"}
+          ${currency(transaction.amount)}
+
+        </div>
+
+        <button class="delete-btn"
+          onclick="deleteTransaction(${transaction.id})">
+          ✕
+        </button>
+
+      </div>
+    `;
+
+    transactionList.appendChild(div);
+
+  });
+
+}
+
+function addTransaction(e){
+
+  e.preventDefault();
+
+  const title = document.getElementById("title").value.trim();
+  const amount = Number(document.getElementById("amount").value);
+  const type = document.getElementById("type").value;
+  const category = document.getElementById("category").value;
+  const description = document.getElementById("description").value.trim();
+
+  if(!title || !amount){
+    alert("Please fill all required fields");
+    return;
+  }
+
+  const transaction = {
+    id:Date.now(),
+    title,
+    amount,
+    type,
+    category,
+    description,
+    createdAt:new Date().toLocaleString()
+  };
+
+  transactions.push(transaction);
+
+  saveToLocalStorage();
+
+  updateSummary();
+
+  renderTransactions(searchInput.value);
+
+  form.reset();
+}
+
+function deleteTransaction(id){
+
+  transactions = transactions.filter(t => t.id !== id);
+
+  saveToLocalStorage();
+
+  updateSummary();
+
+  renderTransactions(searchInput.value);
+}
+
+function exportData(){
+
+  const data = JSON.stringify(transactions,null,2);
+
+  const blob = new Blob([data],{
+    type:"application/json"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "expenses-data.json";
+
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+searchInput.addEventListener("input",(e)=>{
+  renderTransactions(e.target.value);
+});
+
+form.addEventListener("submit",addTransaction);
+
+updateSummary();
+renderTransactions();
+</script>
+
+</body>
+</html>
